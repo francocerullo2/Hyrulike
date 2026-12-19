@@ -136,14 +136,22 @@ Las reglas no se borran. La colección vuelve a aparecer con la siguiente partid
 
 Para borrar una sola partida (por ejemplo, una de prueba con un nombre erróneo), se pulsa sobre el documento y luego **Eliminar documento**.
 
-### 6.3. Datos de ejemplo
+### 6.3. Contenido actual del ranking
 
-El ranking que se entrega contiene:
+A 19 de diciembre de 2026, la colección `scores` contiene dos partidas:
 
-- **Partidas de prueba** jugadas por mí con la versión de Windows, con derrotas en distintos niveles y al menos una victoria.
-- **Partidas de jugadores de prueba** (amigos que probaron el juego), que sirven también como prueba con usuarios reales.
+| `name`    | `level` | `time` | `won`   | `score`  | Fecha de envío |
+|-----------|---------|--------|---------|----------|----------------|
+| `Prueba1` | 6       | 209    | `false` | `599791` | 23/11/2026     |
+| `luis`    | 4       | 112    | `false` | `399888` | 24/11/2026     |
 
-Todas se han subido desde el propio juego, así que pasan por la misma validación que cualquier partida normal.
+- `Prueba1` es la partida de la prueba de integración.
+- Las dos son derrotas: ahora mismo no hay ninguna victoria guardada. El ejemplo de victoria del apartado 3 solo explica el cálculo.
+- La fecha de envío no es un campo del documento: es la fecha de creación que guarda Firestore.
+
+Las partidas anteriores, incluidas las de los amigos que probaron el juego, ya no están: se borraron al limpiar el ranking durante el desarrollo (ver el apartado 6.2).
+
+El ranking está abierto, así que este contenido cambia cada vez que alguien envía una partida o se borra alguna.
 
 ## 7. Acceso
 
@@ -165,4 +173,28 @@ Remove-Item -Path "HKCU:\Software\FrancGermanCerullo\Hyrulike" -Recurse
 
 ## 9. Privacidad
 
-Solo se guarda un **alias** elegido por el jugador, junto con datos de la partida. No se recogen correos, contraseñas ni ningún dato personal, así que el ranking no trata datos personales en el sentido del RGPD.
+### 9.1. Qué se guarda
+
+Solo se guardan el **alias** que escribe el jugador y los datos de la partida (nivel, tiempo, si ha ganado y puntuación). El juego no pide nombre real, correo ni contraseña.
+
+Aun así, el alias es un texto libre: si alguien escribe su nombre real o un apodo por el que se le reconoce, **puede ser un dato personal** y se le aplicaría el RGPD. Por eso se guarda lo mínimo y se puede pedir el borrado. Además, Google, como proveedor de Firebase, puede tratar datos técnicos de la conexión, como la dirección IP.
+
+### 9.2. Qué ve el jugador antes de enviar
+
+En la pantalla de Game Over o de Victoria aparecen:
+
+- el top 10, con el alias, el nivel (o "Victoria") y el tiempo de cada partida;
+- un campo con el texto "Introduce nombre" y el botón **Enviar**.
+
+El envío es voluntario: no se sube nada hasta pulsar **Enviar**, y se puede jugar sin hacerlo. El jugador ve que los alias aparecen en el ranking, pero la versión 1.0 **no muestra un aviso expreso** de que el alias será público ni de cómo pedir que se borre.
+
+### 9.3. Cómo se borra un registro
+
+Los jugadores no pueden borrar partidas desde el juego, porque las reglas lo impiden. Si alguien lo pide:
+
+1. El jugador abre una incidencia en el [repositorio de GitHub](https://github.com/francocerullo2/Hyrulike/issues) con el alias, el nivel y el tiempo de la partida. Las incidencias son públicas, así que no debe incluir otros datos personales.
+2. Como no hay cuentas, la partida se localiza comparando esos tres datos con los documentos de `scores`.
+3. El administrador la borra en la consola de Firebase: **Firestore Database → Datos → `scores`** → documento → **Eliminar documento**.
+4. Se comprueba que ya no sale en el ranking y se responde a la incidencia.
+
+El borrado es definitivo y no afecta a las demás partidas.
