@@ -149,8 +149,6 @@ A 19 de diciembre de 2026, la colección `scores` contiene dos partidas:
 - Las dos son derrotas: ahora mismo no hay ninguna victoria guardada. El ejemplo de victoria del apartado 3 solo explica el cálculo.
 - La fecha de envío no es un campo del documento: es la fecha de creación que guarda Firestore.
 
-Las partidas anteriores, incluidas las de los amigos que probaron el juego, ya no están: se borraron al limpiar el ranking durante el desarrollo (ver el apartado 6.2).
-
 El ranking está abierto, así que este contenido cambia cada vez que alguien envía una partida o se borra alguna.
 
 ## 7. Acceso
